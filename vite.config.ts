@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 
 export default defineConfig({
   plugins: [react()],
-  base: "./",
+  base: "/StudioPortfolio/",
   server: { port: 5173, host: true },
   build: {
     rollupOptions: {

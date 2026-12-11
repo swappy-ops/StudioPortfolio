@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, matchRoute, Router, useRoute } from "./router";
+import { Link, matchRoute, Router, useRoute, withBase } from "./router";
 import { Footer, Masthead } from "./components";
 import { PROJECT_MAP } from "./data";
 import { PIECE_INDEX } from "../data/pieceIndex";
@@ -69,7 +69,7 @@ function Views() {
         <Masthead />
         <RevealOnScroll path={path} />
         <main id="main" className="board-frame">
-          <iframe src="/archive.html" title="Explorable board archive" />
+          <iframe src={withBase("/archive.html")} title="Explorable board archive" />
           <Link to="/" className="board-frame__back mono">← Back to the site</Link>
         </main>
       </>

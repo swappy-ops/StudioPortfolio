@@ -24,13 +24,25 @@ export function useRoute(): string {
 
 const clean = (p: string) => p.replace(/\/+$/, "") || "/";
 
+/** Deploy base (e.g. "/StudioPortfolio" on GitHub Pages project sites), "" at a domain root. */
+const BASE = import.meta.env.BASE_URL.replace(/\/+$/, "");
+
+/** Prefix an app-absolute route with the deploy base for real hrefs / history entries. */
+export const withBase = (to: string) => `${BASE}${to === "/" ? "/" : to}`;
+
+/** Strip the deploy base from a location pathname, then clean trailing slashes. */
+const fromLocation = (p: string) => {
+  if (BASE && (p === BASE || p.startsWith(`${BASE}/`))) p = p.slice(BASE.length);
+  return clean(p);
+};
+
 /** Minimal history-API router — no external dependency, real URLs, real back button. */
 export function Router({ children }: { children: ReactNode }) {
-  const [path, setPath] = useState(() => clean(window.location.pathname));
+  const [path, setPath] = useState(() => fromLocation(window.location.pathname));
 
   useEffect(() => {
     const onPop = () => {
-      setPath(clean(window.location.pathname));
+      setPath(fromLocation(window.location.pathname));
       window.scrollTo(0, 0);
     };
     window.addEventListener("popstate", onPop);
@@ -43,7 +55,7 @@ export function Router({ children }: { children: ReactNode }) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    window.history.pushState({}, "", next);
+    window.history.pushState({}, "", withBase(next));
     setPath(next);
     window.scrollTo(0, 0);
   }, []);
@@ -78,7 +90,7 @@ export function Link({ to, children, onClick, ...rest }: LinkProps) {
     navigate(to);
   };
   return (
-    <a href={to} onClick={handle} {...rest}>
+    <a href={withBase(to)} onClick={handle} {...rest}>
       {children}
     </a>
   );
